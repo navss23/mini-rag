@@ -1,0 +1,11 @@
+This is a test document for the Mini RAG system.
+
+It contains information about artificial intelligence and machine learning.
+
+Key points:
+1. AI is transforming many industries
+2. Machine learning requires good data
+3. RAG systems combine retrieval and generation
+4. Citations are important for accuracy
+
+This document will be used to test the text processing and query functionality.

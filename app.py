@@ -11,10 +11,61 @@ load_dotenv()
 rag = RAGCore()
 
 
+def debug_filesystem():
+    """Debug function to see what files are available"""
+    result = []
+    result.append("=== File System Debug ===")
+    
+    # Check current directory
+    result.append(f"Current working directory: {os.getcwd()}")
+    
+    # List all files in current directory
+    result.append("\n=== Files in current directory ===")
+    try:
+        for item in os.listdir('.'):
+            if os.path.isfile(item):
+                result.append(f"File: {item}")
+            elif os.path.isdir(item):
+                result.append(f"Dir: {item}")
+    except Exception as e:
+        result.append(f"Error listing current directory: {e}")
+    
+    # Check data directory specifically
+    result.append("\n=== Data directory check ===")
+    data_dir = "./data"
+    if os.path.exists(data_dir):
+        result.append(f"Data directory exists: {data_dir}")
+        try:
+            data_files = os.listdir(data_dir)
+            result.append(f"Files in data directory: {data_files}")
+        except Exception as e:
+            result.append(f"Error listing data directory: {e}")
+    else:
+        result.append(f"Data directory does not exist: {data_dir}")
+    
+    # Check if sample document exists
+    sample_file = "./data/sample_document.txt"
+    if os.path.exists(sample_file):
+        result.append(f"Sample document exists: {sample_file}")
+        try:
+            with open(sample_file, 'r', encoding='utf-8') as f:
+                content = f.read()
+                result.append(f"Sample document size: {len(content)} characters")
+        except Exception as e:
+            result.append(f"Error reading sample document: {e}")
+    else:
+        result.append(f"Sample document does not exist: {sample_file}")
+    
+    return "\n".join(result)
+
+
 def run_ingest(data_dir: str) -> str:
     try:
+        # First debug the filesystem
+        debug_info = debug_filesystem()
+        
         count = ingest(data_dir=data_dir or os.getenv("DATA_DIR", "./data"))
-        return f"Ingestion complete. Chunks ingested: {count}"
+        return f"Debug Info:\n{debug_info}\n\nIngestion complete. Chunks ingested: {count}"
     except Exception as e:
         return f"Ingestion failed: {e}"
 
@@ -104,6 +155,12 @@ def build_ui() -> gr.Blocks:
         - **LLM Answering:** OpenAI/Groq with inline citations [1], [2]
         - **Metrics:** Request timing and cost estimates
         """)
+
+        with gr.Tab("Debug"):
+            gr.Markdown("### Debug File System")
+            debug_btn = gr.Button("Check File System")
+            debug_out = gr.Textbox(label="Debug Output", lines=15)
+            debug_btn.click(debug_filesystem, outputs=[debug_out])
 
         with gr.Tab("Text Input"):
             gr.Markdown("### Process Text Input")
